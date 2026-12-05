@@ -27,7 +27,8 @@
            #:identifier-select
            #:identifier-space-exhausted
            #:identifier-space-exhausted-timestamp
-           #:identifier-timestamp))
+           #:identifier-timestamp
+           #:integer->base58))
 
 (defpackage #:idsmall/tests
   (:documentation "Regression tests for idsmall.")
@@ -54,5 +55,6 @@
                 #:identifier-select
                 #:identifier-space-exhausted
                 #:identifier-space-exhausted-timestamp
-                #:identifier-timestamp)
+                #:identifier-timestamp
+                #:integer->base58)
   (:export #:run-tests))

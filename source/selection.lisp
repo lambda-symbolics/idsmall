@@ -20,7 +20,8 @@ identifiers are in the order of ENTITIES. An exact match takes priority."
                                    (string= reference identifier :end2 (length reference)))))
                           entities)))
             (when (rest matches)
-              (error 'identifier-ambiguity :reference reference
+              (error 'identifier-ambiguity
+                     :reference   reference
                      :identifiers (mapcar key matches)))
             (first matches))))))
 

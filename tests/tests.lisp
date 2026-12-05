@@ -20,7 +20,17 @@
   "Values that are neither canonical nor display identifiers.")
 
 (defun tests--encoding ()
-  "Exercise fixed-width Base58 encoding across seeds and timestamps."
+  "Test that integers and timestamp identifiers encode as Base58."
+  (dolist (case '((0 "1")
+                  (58 "21")
+                  (#x100000000 "7YXq9H")
+                  (#xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+                   "JEKNVnkbo3jma5nREBBJCDoXFVeKkD56V3xKrvRmWxFG")))
+    (destructuring-bind (value expected) case
+      (test-assert (string= (integer->base58 value) expected)
+                   (format nil "~D encodes as ~S" value expected))))
+  (test-assert (signals identifier-error (integer->base58 -1))
+               "a negative integer cannot be encoded")
   (dolist (timestamp *timestamps*)
     (let ((identifiers
             (loop for seed-index below (identifier-base)

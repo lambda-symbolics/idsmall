@@ -36,6 +36,13 @@ characters span more than two to the thirty-second values, so every unsigned
 The format is fixed. The internal alphabet and suffix width define every
 identifier already stored.
 
+* Encoding integers
+
+Use =integer->base58= to encode nonnegative integers of any size. The result
+uses the Bitcoin Base58 alphabet and has no leading zero digits. For zero,
+the result is ="1"=. If the input is negative or is not an integer, the
+function signals =identifier-error=.
+
 * Display form
 
 =identifier-display= inserts a hyphen after the seed character, which makes the

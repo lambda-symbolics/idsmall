@@ -120,6 +120,26 @@ scramble a bijection modulo two to the thirty-second and therefore reversible."
 
 ;;;; -- Encoding --
 
+(defun integer->base58 (value)
+  "Return the shortest Bitcoin Base58 representation of VALUE.
+
+Return \"1\" for zero. Signal IDENTIFIER-ERROR if VALUE is not a nonnegative integer."
+  (unless (and (integerp value) (<= 0 value))
+    (identifier--fail "A Base58 value must be a nonnegative integer." value))
+  (base58--encode value 1))
+
+(defun base58--encode (value minimum-width)
+  "Encode VALUE in Base58 and pad with zero digits to reach MINIMUM-WIDTH."
+  (loop with radix = (identifier-base)
+        with digits = nil
+        for width from 1
+        do (multiple-value-bind (quotient remainder)
+               (floor value radix)
+             (push (char *alphabet* remainder) digits)
+             (setf value quotient))
+        until (and (zerop value) (>= width minimum-width))
+        finally (return (coerce digits 'string))))
+
 (defun identifier-from-seed (timestamp seed-index)
   "Return the canonical identifier for universal TIMESTAMP and SEED-INDEX.
 
@@ -147,15 +167,7 @@ unsigned 32-bit input has one fixed-width encoding."
     (identifier--fail
      "An identifier suffix value must be an unsigned 32-bit integer."
      value))
-  (let ((encoded   (make-string *suffix-length*
-                                :initial-element (char *alphabet* 0)))
-        (remaining value))
-    (loop for position downfrom (1- *suffix-length*) to 0
-          do (multiple-value-bind (quotient remainder)
-                 (floor remaining (identifier-base))
-               (setf (char encoded position) (char *alphabet* remainder)
-                     remaining               quotient)))
-    encoded))
+  (base58--encode value *suffix-length*))
 
 
 ;;;; -- Decoding --
