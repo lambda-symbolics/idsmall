@@ -130,6 +130,17 @@
                             (identifier-from-seed timestamp 0))
                    "values that are not identifiers cannot reserve a seed")
       (identifier-clear-reservations)
+      (let* ((allocated (identifier-generate :timestamp timestamp))
+             (original  (copy-seq allocated)))
+        (setf (char allocated 0) #\2)
+        (test-assert (identifier-reserved-p original)
+                     "editing the returned string cannot change a reservation")
+        (test-assert (string= (identifier-generate :timestamp timestamp)
+                              (identifier-from-seed timestamp 1))
+                     "probing skips the original identifier until release")
+        (test-assert (identifier-release original)
+                     "a copy of the original identifier releases the reservation"))
+      (identifier-clear-reservations)
       (test-assert
        (string= (identifier-generate
                  :timestamp  timestamp

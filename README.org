@@ -80,7 +80,9 @@ exactly once, so allocation either succeeds or signals
 identifiers across seeds. Bind =*random-index-function*= to make allocation
 reproducible under test.
 
-=occupied-p= runs while the allocation lock is held.
+=occupied-p= runs while the allocation lock is held. Treat its candidate as
+read-only and keep namespace keys stable until release. The caller owns the
+returned string. Use the original identifier value to release its reservation.
 
 * Reservations
 

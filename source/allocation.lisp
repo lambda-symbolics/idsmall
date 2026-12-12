@@ -82,11 +82,12 @@ second."
         (loop for probe below (identifier-base)
               for seed-index = (mod (+ first-seed probe) (identifier-base))
               for candidate = (identifier-from-seed timestamp seed-index)
-              for key = (identifier--reservation-key candidate namespace)
+              for key = (cons namespace candidate)
               unless (or (member candidate excluded :test #'string=)
                          (gethash key *reservations*)
                          (and occupied-p (funcall occupied-p candidate)))
-                do (setf (gethash key *reservations*) t)
+                do (setf (rest key) (copy-seq candidate)
+                         (gethash key *reservations*) t)
                    (return candidate)
               finally
                  (error 'identifier-space-exhausted
