@@ -5,6 +5,9 @@
                 #:make-lock
                 #:with-lock-held)
   (:export #:*random-index-function*
+           #:identifier-ambiguity
+           #:identifier-ambiguity-identifiers
+           #:identifier-ambiguity-reference
            #:identifier-base
            #:identifier-clear-reservations
            #:identifier-display
@@ -17,18 +20,24 @@
            #:identifier-match
            #:identifier-normalize
            #:identifier-p
+           #:identifier-reference
            #:identifier-release
            #:identifier-reserved-p
            #:identifier-seed-index
+           #:identifier-select
            #:identifier-space-exhausted
            #:identifier-space-exhausted-timestamp
-           #:identifier-timestamp))
+           #:identifier-timestamp
+           #:integer->base58))
 
 (defpackage #:idsmall/tests
   (:documentation "Regression tests for idsmall.")
   (:use #:cl)
   (:import-from #:idsmall
                 #:*random-index-function*
+                #:identifier-ambiguity
+                #:identifier-ambiguity-identifiers
+                #:identifier-ambiguity-reference
                 #:identifier-base
                 #:identifier-clear-reservations
                 #:identifier-display
@@ -39,10 +48,13 @@
                 #:identifier-match
                 #:identifier-normalize
                 #:identifier-p
+                #:identifier-reference
                 #:identifier-release
                 #:identifier-reserved-p
                 #:identifier-seed-index
+                #:identifier-select
                 #:identifier-space-exhausted
                 #:identifier-space-exhausted-timestamp
-                #:identifier-timestamp)
+                #:identifier-timestamp
+                #:integer->base58)
   (:export #:run-tests))
