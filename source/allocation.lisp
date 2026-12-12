@@ -2,15 +2,20 @@
 
 ;;;; -- Entropy --
 
+(defvar *probe-random-state* nil
+  "Private state initialized on first use and advanced under the allocation lock.")
+
 (defun identifier--seeded-random-index (limit)
   "Return an operating-system-seeded index below LIMIT.
 
 Entropy quality only spreads identifiers evenly across the available seeds. It
 never affects correctness, because allocation probes every remaining seed once
 before reporting exhaustion."
-  (random limit
+  (unless *probe-random-state*
+    (setf *probe-random-state*
           #+sbcl (sb-ext:seed-random-state t)
           #-sbcl (make-random-state t)))
+  (random limit *probe-random-state*))
 
 (defvar *random-index-function* #'identifier--seeded-random-index
   "The function returning the first probe index below a supplied limit.
