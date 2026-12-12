@@ -39,19 +39,23 @@
              (= (length value) (identifier-length))
              (every #'identifier--alphabet-index value)))))
 
+(defun identifier--canonical-or-nil (value)
+  "Return a canonical string for either identifier form, or NIL for foreign data."
+  (cond
+    ((identifier-p value)
+     value)
+    ((identifier--display-shaped-p value)
+     (let ((canonical (make-string (identifier-length))))
+       (setf (char canonical 0) (char value 0))
+       (replace canonical value :start1 1 :start2 2)
+       (and (identifier-p canonical) canonical)))))
+
 (defun identifier-normalize (value)
   "Return VALUE as a canonical identifier, also accepting its display form.
 
 Signal IDENTIFIER-ERROR when VALUE is neither form."
-  (let ((normalized
-          (cond
-            ((identifier-p value)
-             value)
-            ((identifier--display-shaped-p value)
-             (concatenate 'string (subseq value 0 1) (subseq value 2)))
-            (t
-             nil))))
-    (unless (identifier-p normalized)
+  (let ((normalized (identifier--canonical-or-nil value)))
+    (unless normalized
       (identifier--fail
        (format nil
                "An identifier must contain ~D case-sensitive Bitcoin Base58 characters, with an optional hyphen after the first."
@@ -216,9 +220,7 @@ steps from an initial estimate of one reach the full 32 bits."
 
 (defun identifier--matching-text (value)
   "Return VALUE in canonical form when it is an identifier, else VALUE itself."
-  (handler-case (identifier-normalize value)
-    (identifier-error ()
-      value)))
+  (or (identifier--canonical-or-nil value) value))
 
 (defun identifier--fragment-text (fragment)
   "Return FRAGMENT without the display hyphen after its first character."

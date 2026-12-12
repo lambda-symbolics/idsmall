@@ -115,8 +115,6 @@ second."
 A value that is not an identifier cannot collide with a generated one, so it is
 dropped rather than reported as an error."
   (loop for value in values
-        for canonical = (handler-case (identifier-normalize value)
-                          (identifier-error ()
-                            nil))
+        for canonical = (identifier--canonical-or-nil value)
         when canonical
           collect canonical))

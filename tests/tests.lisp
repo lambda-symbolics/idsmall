@@ -202,9 +202,11 @@
   (let* ((first      (identifier-from-seed 3993000000 7))
          (second     (identifier-from-seed 3993000001 7))
          (third      (identifier-from-seed 3993000002 9))
-         (candidates (list first second third "legacy-session-one" "LEGACY-two"))
+         (candidates (list first second third "legacy-session-one" "LEGACY-two" "1-31Xcb0"))
          (cases
            (list
+            (list "1-31Xcb0" '("1-31Xcb0")
+                  "invalid Base58 in a display-shaped name keeps its literal text")
             (list first (list first) "a canonical identifier matches itself alone")
             (list (identifier-display first) (list first)
                   "a display identifier matches its canonical member alone")
